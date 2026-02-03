@@ -1,0 +1,142 @@
+info:
+  application:
+    description: Ledger Banking API
+
+  architecture:
+    style: Clean Architecture
+    pattern: Separated in domain, application and infrastructure module. Also uses different connections for read and write.
+    modules:
+      - domain
+      - application
+      - infrastructure
+
+management:
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTEL_EXPORTER_OTLP_ENABLED:true}
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+    export:
+      otlp:
+        enabled: ${OTEL_EXPORTER_OTLP_ENABLED:true}
+
+  logging:
+    export:
+      otlp:
+        enabled: ${OTEL_EXPORTER_OTLP_ENABLED:true}
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
+
+  opentelemetry:
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+
+  health:
+    db:
+      enabled: true
+    defaults:
+      enabled: true
+  info:
+    build:
+      enabled: true
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+spring:
+  application:
+    name: ledger
+
+  mvc:
+    log-resolved-exception: false
+
+  datasource:
+    reader:
+      jdbc-url: ${DBRO_URL}
+      username: ${DBRO_APPLICATION_USER}
+      password: ${DBRO_APPLICATION_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        maximum-pool-size: 20
+        minimum-idle: 10
+        pool-name: reader-pool-dev
+
+    writer:
+      jdbc-url: ${DBRW_URL}
+      username: ${DBRW_APPLICATION_USER}
+      password: ${DBRW_APPLICATION_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        maximum-pool-size: 20
+        minimum-idle: 10
+        pool-name: writer-pool-dev
+
+  jpa:
+    hibernate:
+      open-in-view: false
+      show-sql: true
+      ddl-auto: validate
+
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    schemas: ledger
+    url: ${DBRW_URL}
+    user: ${DBRW_MIGRATIONS_USER}
+    password: ${DBRW_MIGRATIONS_PASSWORD}
+
+springdoc:
+  paths-to-exclude: /actuator/**
+  api-docs:
+    path: /api-docs
+
+server:
+  port: ${HTTP_PORT:8080}
+  servlet:
+    context-path: /api
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024

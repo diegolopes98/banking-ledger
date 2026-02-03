@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    reader:
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        maximum-pool-size: 5
+        minimum-idle: 2
+        pool-name: reader-pool-test
+
+    writer:
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        maximum-pool-size: 5
+        minimum-idle: 2
+        pool-name: writer-pool-test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false

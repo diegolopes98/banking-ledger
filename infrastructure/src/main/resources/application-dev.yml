@@ -1,0 +1,9 @@
+spring:
+  flyway:
+    enabled: true
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:data-dev.sql
+      continue-on-error: true

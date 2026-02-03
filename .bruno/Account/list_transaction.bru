@@ -1,0 +1,212 @@
+meta {
+  name: List transactions of a given account ordered by creation date
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/accounts/:id/transactions
+  body: none
+  auth: inherit
+}
+
+params:query {
+  ~page: 0
+  ~perPage: 10
+  ~dir: DESC
+}
+
+params:path {
+  id: 550e8400-e29b-41d4-a716-446655440000
+}
+
+example {
+  name: 200 Response
+  description: Listed transactions successfully
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: GET
+    mode: none
+    params:query: {
+      ~page: 0
+      ~perPage: 10
+      ~dir: DESC
+    }
+
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+
+    status: {
+      code: 200
+      text: OK
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "currentPage": 0,
+          "perPage": 10,
+          "total": 25,
+          "items": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "DEBIT",
+              "amount": 5000,
+              "paymentReference": "Payment for invoice #123"
+            },
+            {
+              "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+              "type": "CREDIT",
+              "amount": 10000,
+              "paymentReference": "Refund from store"
+            }
+          ]
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Account not found
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: GET
+    mode: none
+    params:query: {
+      ~page: 0
+      ~perPage: 10
+      ~dir: DESC
+    }
+
+    params:path: {
+      id: 00000000-0000-0000-0000-000000000000
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 404
+      text: Not Found
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Account not found",
+          "instance": "/api/v1/accounts/00000000-0000-0000-0000-000000000000/transactions"
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 422 Response
+  description: A validation error was thrown
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: GET
+    mode: none
+    params:query: {
+      ~page: -1
+      ~perPage: 10
+      ~dir: DESC
+    }
+
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 422
+      text: Unprocessable Entity
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Unprocessable Entity",
+          "status": 422,
+          "detail": "Validation failed",
+          "instance": "/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/transactions",
+          "properties": {
+            "errors": ["page must be non-negative"]
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 500 Response
+  description: An internal error was thrown
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: GET
+    mode: none
+    params:query: {
+      ~page: 0
+      ~perPage: 10
+      ~dir: DESC
+    }
+
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 500
+      text: Internal Server Error
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Internal Server Error",
+          "status": 500,
+          "detail": "An unexpected error occurred",
+          "instance": "/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/transactions"
+        }
+      '''
+    }
+  }
+}

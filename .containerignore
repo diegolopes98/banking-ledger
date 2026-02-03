@@ -1,0 +1,50 @@
+# Build output
+**/build/
+**/target/
+*.jar
+*.war
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Documentation
+README.md
+REQUIREMENTS.md
+docs/
+
+# Environment and config
+.env
+.env.*
+!.env.sample
+
+# Docker/Podman
+Containerfile
+Dockerfile
+.dockerignore
+.containerignore
+compose.yml
+docker-compose.yml
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Testing
+**/test-results/
+**/coverage/
+
+# Misc
+.DS_Store
+*.log
+.gradle/
+.claude/
+.bruno/

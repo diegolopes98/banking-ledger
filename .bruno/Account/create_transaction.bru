@@ -1,0 +1,193 @@
+meta {
+  name: Create a new transaction transferring the money from source account to beneficiary
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/accounts/:id/transactions
+  body: json
+  auth: inherit
+}
+
+params:path {
+  id: 550e8400-e29b-41d4-a716-446655440000
+}
+
+body:json {
+  {
+    "beneficiaryName": "John Doe",
+    "amount": 10000,
+    "paymentReference": "Payment for services"
+  }
+}
+
+example {
+  name: 204 Response
+  description: Transaction created successfully
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: POST
+    mode: json
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+
+    body:json: {
+      {
+        "beneficiaryName": "John Doe",
+        "amount": 10000,
+        "paymentReference": "Payment for services"
+      }
+    }
+  }
+
+  response: {
+    status: {
+      code: 204
+      text: No Content
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Account not found
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: POST
+    mode: json
+    params:path: {
+      id: 00000000-0000-0000-0000-000000000000
+    }
+
+    body:json: {
+      {
+        "beneficiaryName": "John Doe",
+        "amount": 10000,
+        "paymentReference": "Payment for services"
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 404
+      text: Not Found
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Account not found",
+          "instance": "/api/v1/accounts/00000000-0000-0000-0000-000000000000/transactions"
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 422 Response
+  description: A validation error was thrown
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: POST
+    mode: json
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+
+    body:json: {
+      {
+        "beneficiaryName": "",
+        "amount": -100,
+        "paymentReference": ""
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 422
+      text: Unprocessable Entity
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Unprocessable Entity",
+          "status": 422,
+          "detail": "Validation failed",
+          "instance": "/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/transactions",
+          "properties": {
+            "errors": ["amount must be positive"]
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 500 Response
+  description: An internal error was thrown
+
+  request: {
+    url: {{baseUrl}}/v1/accounts/:id/transactions
+    method: POST
+    mode: json
+    params:path: {
+      id: 550e8400-e29b-41d4-a716-446655440000
+    }
+
+    body:json: {
+      {
+        "beneficiaryName": "John Doe",
+        "amount": 10000,
+        "paymentReference": "Payment for services"
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      Content-Type: application/problem+json
+    }
+
+    status: {
+      code: 500
+      text: Internal Server Error
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "type": "about:blank",
+          "title": "Internal Server Error",
+          "status": 500,
+          "detail": "An unexpected error occurred",
+          "instance": "/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/transactions"
+        }
+      '''
+    }
+  }
+}

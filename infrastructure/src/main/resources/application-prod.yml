@@ -1,0 +1,71 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  endpoint:
+    health:
+      # TODO: setup spring security properly in order to avoid always in prod
+      show-details: always
+      show-components: always
+
+  tracing:
+    sampling:
+      probability: 0.1
+
+    export:
+      otlp:
+        enabled: true
+
+  logging:
+    export:
+      otlp:
+        enabled: true
+
+  opentelemetry:
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/logs
+
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces
+
+spring:
+  flyway:
+    enabled: false
+
+  datasource:
+    reader:
+      jdbc-url: ${DBRO_URL}
+      username: ${DBRO_APPLICATION_USER}
+      password: ${DBRO_APPLICATION_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        pool-name: reader-pool-prod
+        maximum-pool-size: 50
+        minimum-idle: 20
+
+    writer:
+      jdbc-url: ${DBRW_URL}
+      username: ${DBRW_APPLICATION_USER}
+      password: ${DBRW_APPLICATION_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        auto-commit: false
+        connection-timeout: 30000
+        max-lifetime: 600000
+        pool-name: writer-pool-prod
+        maximum-pool-size: 50
+        minimum-idle: 20
+
+  jpa:
+    hibernate:
+      show-sql: false
+      ddl-auto: validate

@@ -1,0 +1,57 @@
+services:
+  postgresql:
+    container_name: ledger-postgresql
+    image: postgres:18.1
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ledger
+    volumes:
+      - ledger_postgresql_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U root -d ledger" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ledger_network
+
+  otel-lgtm:
+    container_name: ledger-otel-lgtm
+    image: grafana/otel-lgtm:0.13.0
+    ports:
+      - "3000:3000"
+      - "4318:4318"
+      - "4317:4317"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      - ledger_network
+
+  ledger:
+    container_name: ledger-app
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: ledger:latest
+    pull_policy: build
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.container
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    networks:
+      - ledger_network
+
+volumes:
+  ledger_postgresql_data:
+
+networks:
+  ledger_network:
+    driver: bridge
